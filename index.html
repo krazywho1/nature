@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nature Soundscape</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body, html {
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            background: #0a1929;
+        }
+        
+        .container {
+            position: relative;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* Nature elements */
+        .sky {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            background: linear-gradient(to bottom, #1a237e, #283593, #304ffe);
+            z-index: 1;
+        }
+        
+        .sun {
+            position: absolute;
+            top: 15%;
+            right: 10%;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #ffeb3b, #ff9800);
+            border-radius: 50%;
+            box-shadow: 0 0 40px #ff9800;
+            z-index: 2;
+            animation: pulse 8s infinite alternate ease-in-out;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+        
+        .mountain {
+            position: absolute;
+            bottom: 40%;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            background: linear-gradient(to top, #263238, #37474f, #455a64);
+            z-index: 3;
+        }
+        
+        .hill {
+            position: absolute;
+            bottom: 40%;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to top, #202020, #424242);
+            z-index: 4;
+        }
+        
+        .tree {
+            position: absolute;
+            bottom: 0;
+            width: 40px;
+            z-index: 5;
+        }
+        
+        .trunk {
+            position: absolute;
+            bottom: 0;
+            width: 8px;
+            height: 60px;
+            background: linear-gradient(to right, #5d4037, #4e342e);
+            border-radius: 4px;
+        }
+        
+        .leaf {
+            position: absolute;
+            bottom: 60px;
+            width: 40px;
+            height: 50px;
+            background: radial-gradient(circle, #2e7d32, #1b5e20);
+            border-radius: 50% 50% 0 0;
+            transform: rotate(-30deg);
+        }
+        
+        .lake {
+            position: absolute;
+            bottom: 20%;
+            left: 15%;
+            width: 70%;
+            height: 15%;
+            background: linear-gradient(to bottom, #0288d1, #0277bd, #01579b);
+            border-radius: 50%;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.4);
+            z-index: 6;
+        }
+        
+        .ripple {
+            position: absolute;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            opacity: 0;
+            z-index: 7;
+        }
+        
+        /* UI Elements */
+        .title {
+            position: absolute;
+            top: 5%;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            font-weight: bold;
+            z-index: 10;
+            text-align: center;
+        }
+        
+        .controls {
+            position: absolute;
+            bottom: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            z-index: 10;
+        }
+        
+        .sound-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .sound-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #2e7d32;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .sound-btn:hover {
+            background: white;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+        
+        .sound-btn:active {
+            transform: translateY(0);
+        }
+        
+        .sound-btn.active {
+            background: #4caf50;
+            color: white;
+            box-shadow: 0 0 15px rgba(76, 175, 80, 0.7);
+        }
+        
+        .volume-control {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .volume-label {
+            color: white;
+            font-size: 0.9rem;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        .slider {
+            -webkit-appearance: none;
+            width: 120px;
+            height: 8px;
+            border-radius: 4px;
+            background: #81c784;
+            outline: none;
+            margin-top: 5px;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #2e7d32;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Birds */
+        .bird {
+            position: absolute;
+            font-size: 2rem;
+            z-index: 8;
+            animation: fly linear infinite;
+        }
+        
+        @keyframes fly {
+            0% { transform: translateX(0) translateY(0); }
+            25% { transform: translateX(100px) translateY(-20px); }
+            50% { transform: translateX(200px) translateY(10px); }
+            75% { transform: translateX(300px) translateY(-15px); }
+            100% { transform: translateX(400px) translateY(5px); }
+        }
+        
+        /* Clouds */
+        .cloud {
+            position: absolute;
+            font-size: 4rem;
+            opacity: 0.8;
+            z-index: 2;
+            animation: float 20s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translateX(-1000px) translateY(0); }
+            100% { transform: translateX(1200px) translateY(0); }
+        }
+        
+        /* Animation for ripples */
+        @keyframes ripple {
+            0% { transform: scale(0.8); opacity: 0.6; }
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .sound-btn {
+                padding: 10px 20px;
+                font-size: 1rem;
+            }
+            
+            .slider {
+                width: 100px;
+            }
+            
+            .title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sky">
+            <div class="sun"></div>
+            <div class="cloud" style="top: 20%; left: 5%;">🌥️</div>
+            <div class="cloud" style="top: 30%; left: 20%;">🌥️</div>
+            <div class="cloud" style="top: 15%; left: 80%;">🌥️</div>
+            <div class="bird" style="top: 25%; left: 10%; animation-duration: 15s; animation-delay: 0s;">🐦</div>
+            <div class="bird" style="top: 30%; left: 30%; animation-duration: 18s; animation-delay: 2s;">🐦</div>
+            <div class="bird" style="top: 20%; left: 70%; animation-duration: 20s; animation-delay: 5s;">🐦</div>
+            <div class="bird" style="top: 35%; left: 85%; animation-duration: 16s; animation-delay: 1s;">🐦</div>
+        </div>
+        
+        <div class="mountain"></div>
+        <div class="hill"></div>
+        
+        <div class="lake">
+            <div class="ripple" style="top: 30%; left: 40%;"></div>
+            <div class="ripple" style="top: 50%; left: 60%; animation: ripple 8s infinite;"></div>
+            <div class="ripple" style="top: 70%; left: 30%; animation: ripple 10s infinite 1s;"></div>
+            <div class="ripple" style="top: 40%; left: 75%; animation: ripple 9s infinite 2s;"></div>
+        </div>
+        
+        <div class="title">🌿 Nature Soundscape 🌿</div>
+        
+        <div class="controls">
+            <div class="sound-group">
+                <button class="sound-btn" data-sound="rain">
+                    🌧️ Rain
+                </button>
+                <div class="volume-control">
+                    <span class="volume-label">Rain Volume</span>
+                    <input type="range" min="0" max="1" step="0.01" value="0.7" class="slider" data-sound="rain">
+                </div>
+            </div>
+            
+            <div class="sound-group">
+                <button class="sound-btn" data-sound="birds">
+                    🐦 Birds
+                </button>
+                <div class="volume-control">
+                    <span class="volume-label">Birds Volume</span>
+                    <input type="range" min="0" max="1" step="0.01" value="0.6" class="slider" data-sound="birds">
+                </div>
+            </div>
+            
+            <div class="sound-group">
+                <button class="sound-btn" data-sound="forest">
+                    🌲 Forest
+                </button>
+                <div class="volume-control">
+                    <span class="volume-label">Forest Volume</span>
+                    <input type="range" min="0" max="1" step="0.01" value="0.65" class="slider" data-sound="forest">
+                </div>
+            </div>
+            
+            <div class="sound-group">
+                <button class="sound-btn" data-sound="ocean">
+                    🌊 Ocean
+                </button>
+                <div class="volume-control">
+                    <span class="volume-label">Ocean Volume</span>
+                    <input type="range" min="0" max="1" step="0.01" value="0.7" class="slider" data-sound="ocean">
+                </div>
+            </div>
+            
+            <div class="sound-group">
+                <button class="sound-btn" data-sound="wind">
+                    🌬️ Wind
+                </button>
+                <div class="volume-control">
+                    <span class="volume-label">Wind Volume</span>
+                    <input type="range" min="0" max="1" step="0.01" value="0.5" class="slider" data-sound="wind">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Trees -->
+        <div class="tree" style="left: 10%;">
+            <div class="trunk"></div>
+            <div class="leaf"></div>
+        </div>
+        <div class="tree" style="left: 25%;">
+            <div class="trunk"></div>
+            <div class="leaf"></div>
+        </div>
+        <div class="tree" style="left: 40%;">
+            <div class="trunk"></div>
+            <div class="leaf"></div>
+        </div>
+        <div class="tree" style="left: 55%;">
+            <div class="trunk"></div>
+            <div class="leaf"></div>
+        </div>
+        <div class="tree" style="left: 70%;">
+            <div class="trunk"></div>
+            <div class="leaf"></div>
+        </div>
+        <div class="tree" style="left: 85%;">
+            <div class="trunk"></div>
+            <div class="leaf"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Audio context setup
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const masterGain = audioContext.createGain();
+            masterGain.connect(audioContext.destination);
+            
+            // Sound parameters
+            let currentSound = null;
+            let soundSource = null;
+            const soundGains = {
+                rain: null,
+                birds: null,
+                forest: null,
+                ocean: null,
+                wind: null
+            };
+            
+            // Default volumes
+            const defaultVolumes = {
+                rain: 0.7,
+                birds: 0.6,
+                forest: 0.65,
+                ocean: 0.7,
+                wind: 0.5
+            };
+            
+            // Sound functions
+            const sounds = {
+                rain: createRainSound,
+                birds: createBirdSound,
+                forest: createForestSound,
+                ocean: createOceanSound,
+                wind: createWindSound
+            };
+            
+            // Button event listeners
+            document.querySelectorAll('.sound-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    const soundName = button.dataset.sound;
+                    
+                    // Update active button
+                    document.querySelectorAll('.sound-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    button.classList.add('active');
+                    
+                    // Stop current sound if playing
+                    if (soundSource) {
+                        try {
+                            soundSource.stop();
+                            if (soundGains[currentSound]) {
+                                soundGains[currentSound].disconnect();
+                                soundGains[currentSound] = null;
+                            }
+                        } catch (e) {
+                            // Ignore errors if already stopped
+                        }
+                    }
+                    
+                    // Play new sound
+                    const sound = sounds[soundName]();
+                    soundSource = sound.source;
+                    soundGains[soundName] = sound.gainNode;
+                    currentSound = soundName;
+                });
+            });
+            
+            // Volume control
+            document.querySelectorAll('.slider').forEach(slider => {
+                const soundName = slider.dataset.sound;
+                
+                slider.addEventListener('input', (e) => {
+                    const volume = parseFloat(e.target.value);
+                    
+                    // Update the gain node if sound is playing
+                    if (soundGains[soundName]) {
+                        soundGains[soundName].gain.value = volume;
+                    }
+                });
+                
+                // Initialize with default volume
+                slider.value = defaultVolumes[soundName];
+                if (soundGains[soundName]) {
+                    soundGains[soundName].gain.value = defaultVolumes[soundName];
+                }
+            });
+            
+            // Create sound functions with individual gain nodes
+            function createRainSound() {
+                const duration = 10; // seconds
+                
+                // Create noise buffer for rain
+                const bufferSize = audioContext.sampleRate * duration;
+                const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+                const data = buffer.getChannelData(0);
+                
+                // Generate noise
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+                
+                // Create source and gain
+                const source = audioContext.createBufferSource();
+                const gainNode = audioContext.createGain();
+                
+                source.buffer = buffer;
+                
+                // Configure sound
+                gainNode.gain.value = defaultVolumes.rain;
+                source.loop = true;
+                
+                // Connect nodes
+                source.connect(gainNode);
+                gainNode.connect(masterGain);
+                
+                // Start playback
+                source.start();
+                
+                return { source, gainNode };
+            }
+            
+            function createBirdSound() {
+                const duration = 10; // seconds
+                const chirpsPerSecond = 0.5;
+                const totalChirps = chirpsPerSecond * duration;
+                let currentChirp = 0;
+                
+                // Create master gain node for birds
+                const birdGain = audioContext.createGain();
+                birdGain.gain.value = defaultVolumes.birds;
+                birdGain.connect(masterGain);
+                
+                function createChirp() {
+                    if (currentChirp >= totalChirps) return;
+                    
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    // Set frequency for chirp (rising tone)
+                    const startFreq = 400 + Math.random() * 200;
+                    const endFreq = 800 + Math.random() * 400;
+                    
+                    oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(startFreq, audioContext.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(
+                        endFreq, 
+                        audioContext.currentTime + 0.5
+                    );
+                    
+                    // Configure volume envelope
+                    gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+                    gainNode.gain.linearRampToValueAtTime(0.3, audioContext.currentTime + 0.1);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                    
+                    // Connect and play
+                    oscillator.connect(gainNode);
+                    gainNode.connect(birdGain);
+                    
+                    oscillator.start();
+                    oscillator.stop(audioContext.currentTime + 0.5);
+                    
+                    currentChirp++;
+                    setTimeout(createChirp, 1000 / chirpsPerSecond);
+                }
+                
+                createChirp();
+                
+                return { source: { stop: () => {} }, gainNode: birdGain };
+            }
+            
+            function createForestSound() {
+                // Create master gain node for forest
+                const forestGain = audioContext.createGain();
+                forestGain.gain.value = defaultVolumes.forest;
+                forestGain.connect(masterGain);
+                
+                // Low frequency ambient drone
+                const oscillator = audioContext.createOscillator();
+                const oscillatorGain = audioContext.createGain();
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.value = 60 + Math.random() * 20;
+                oscillatorGain.gain.value = 0.2;
+                
+                oscillator.connect(oscillatorGain);
+                oscillatorGain.connect(forestGain);
+                
+                oscillator.start();
+                
+                // High frequency noise for leaves rustling
+                const bufferSize = audioContext.sampleRate * 10;
+                const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+                const data = buffer.getChannelData(0);
+                
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+                
+                const noiseSource = audioContext.createBufferSource();
+                const noiseGain = audioContext.createGain();
+                
+                noiseSource.buffer = buffer;
+                noiseGain.gain.value = 0.1;
+                noiseSource.loop = true;
+                
+                noiseSource.connect(noiseGain);
+                noiseGain.connect(forestGain);
+                
+                noiseSource.start();
+                
+                return { 
+                    source: { stop: () => {
+                        oscillator.stop();
+                        noiseSource.stop();
+                    }}, 
+                    gainNode: forestGain 
+                };
+            }
+            
+            function createOceanSound() {
+                const duration = 10; // seconds
+                
+                // Create ocean wave buffer
+                const bufferSize = audioContext.sampleRate * duration;
+                const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+                const data = buffer.getChannelData(0);
+                
+                // Generate wave-like pattern
+                for (let i = 0; i < bufferSize; i++) {
+                    // Create slow wave pattern
+                    const wave = Math.sin(i / 1000) * 0.3;
+                    // Add noise for water movement
+                    const noise = Math.random() * 0.2 - 0.1;
+                    data[i] = wave + noise;
+                }
+                
+                const source = audioContext.createBufferSource();
+                const gainNode = audioContext.createGain();
+                
+                source.buffer = buffer;
+                gainNode.gain.value = defaultVolumes.ocean;
+                source.loop = true;
+                
+                source.connect(gainNode);
+                gainNode.connect(masterGain);
+                
+                source.start();
+                
+                return { source, gainNode };
+            }
+            
+            function createWindSound() {
+                const duration = 10; // seconds
+                
+                // Create wind buffer
+                const bufferSize = audioContext.sampleRate * duration;
+                const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+                const data = buffer.getChannelData(0);
+                
+                // Generate wind-like noise with low frequencies
+                for (let i = 0; i < bufferSize; i++) {
+                    // Low-pass filtered noise
+                    const value = Math.random() * 2 - 1;
+                    // Apply low-pass filter effect by smoothing
+                    if (i > 0) {
+                        data[i] = data[i-1] * 0.7 + value * 0.3;
+                    } else {
+                        data[i] = value;
+                    }
+                }
+                
+                const source = audioContext.createBufferSource();
+                const gainNode = audioContext.createGain();
+                const filter = audioContext.createBiquadFilter();
+                
+                // Configure filter for wind (emphasize low frequencies)
+                filter.type = 'lowpass';
+                filter.frequency.value = 400;
+                
+                source.buffer = buffer;
+                gainNode.gain.value = defaultVolumes.wind;
+                source.loop = true;
+                
+                source.connect(filter);
+                filter.connect(gainNode);
+                gainNode.connect(masterGain);
+                
+                source.start();
+                
+                return { source, gainNode };
+            }
+        });
+    </script>
+</body>
+</html>
